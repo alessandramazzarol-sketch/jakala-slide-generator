@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Generatore Schede Prodotto JAKALA</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,Arial,sans-serif;background:#f5f7fa;color:#1a1a1a;font-size:14px}
+.app{max-width:960px;margin:0 auto;padding:16px}
+.header{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.header-bar{width:4px;height:32px;background:#002060;border-radius:2px}
+.header h1{font-size:20px;font-weight:600;color:#002060;margin:0}
+.header p{font-size:10px;font-weight:700;color:#E2001A;letter-spacing:.1em;text-transform:uppercase}
+.tabs{display:flex;border-bottom:2px solid #E8ECF4;margin-bottom:16px}
+.tab{padding:8px 16px;font-size:13px;font-weight:400;color:#666;background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;margin-bottom:-2px;transition:all .15s}
+.tab.active{color:#002060;font-weight:600;border-bottom-color:#002060}
+.panel{display:none}.panel.active{display:block}
+.section-title{font-size:12.5px;font-weight:600;color:#002060;border-bottom:1.5px solid #E8ECF4;padding-bottom:5px;margin-bottom:10px}
+.dropzone{border:1.5px dashed #ccc;border-radius:8px;padding:20px 16px;text-align:center;cursor:pointer;background:#fafafa;transition:all .15s;user-select:none}
+.dropzone:hover,.dropzone.drag{border-color:#002060;background:#EEF2F8}
+.dropzone .icon{font-size:22px;margin-bottom:4px}
+.dropzone .label{font-size:13px;font-weight:500;color:#1a1a1a}
+.dropzone .hint{font-size:10.5px;color:#666;margin-top:2px}
+.dropzone-small{padding:10px 14px}
+.dropzone-small .label{font-size:11px}
+.btn{display:inline-block;padding:9px 20px;border-radius:7px;font-size:13px;font-weight:500;background:#002060;color:#fff;border:none;cursor:pointer;transition:background .15s}
+.btn:hover{background:#003090}
+.btn:disabled{background:#99AACB;cursor:not-allowed}
+.btn-lg{padding:11px 24px;font-size:14px;font-weight:600}
+.badge{display:inline-block;border-radius:5px;padding:3px 8px;font-size:11px;font-weight:500;background:#eee;color:#666}
+.badge.green{background:#EEF2F8;color:#002060}
+.error{background:#FDECEA;border:.5px solid #F5AAAA;border-radius:7px;padding:9px 13px;font-size:12.5px;color:#A30000;margin-bottom:12px;display:none}
+.error.show{display:block}
+.success{background:#EEF2F8;border:.5px solid #002060;border-radius:7px;padding:10px 14px;font-size:12.5px;color:#002060;font-weight:500;display:none}
+.success.show{display:block}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.grid-colors{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.grid-sizes{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:13px}
+.color-input-wrap{display:flex;flex-direction:column;gap:3px}
+.color-input-wrap label{font-size:10.5px;font-weight:500;color:#666}
+.color-row{display:flex;gap:5px;align-items:center}
+.color-row input[type=color]{width:28px;height:26px;border:.5px solid #ccc;border-radius:4px;cursor:pointer;padding:2px}
+.color-row input[type=text]{width:76px;font-size:11px;padding:3px 6px;border:.5px solid #ccc;border-radius:4px;font-family:monospace}
+.size-wrap label{display:flex;justify-content:space-between;font-size:10.5px;font-weight:500;color:#666;margin-bottom:3px}
+.size-wrap label span{color:#002060;font-weight:600}
+.size-wrap input[type=range]{width:100%;accent-color:#002060}
+.size-minmax{display:flex;justify-content:space-between;font-size:9px;color:#bbb}
+.font-select{width:100%;padding:5px 7px;font-size:12px;border:.5px solid #ccc;border-radius:5px}
+.stat-box{background:#fff;border-radius:7px;padding:8px 10px;border:.5px solid #ddd}
+.stat-box .stat-label{font-size:10.5px;color:#666;margin-bottom:2px}
+.stat-box .stat-val{font-size:20px;font-weight:600;color:#002060}
+.progress-bar-wrap{height:5px;background:#E8ECF4;border-radius:99px;overflow:hidden}
+.progress-bar{height:100%;width:0%;background:#002060;border-radius:99px;transition:width .1s}
+.slide-preview-wrap{overflow-x:auto;padding-bottom:8px}
+.preview-controls{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px}
+.zoom-btn{padding:3px 9px;font-size:11px;border:.5px solid #ccc;border-radius:5px;cursor:pointer;background:#fff;color:#333;font-weight:400}
+.zoom-btn.active{border-color:#002060;background:#EEF2F8;color:#002060;font-weight:600}
+.nav-btn{padding:4px 12px;font-size:13px;border:.5px solid #ccc;border-radius:5px;cursor:pointer;background:#fff}
+.nav-btn:disabled{opacity:.4;cursor:default}
+.slide-canvas{position:relative;overflow:hidden;background:#fff;border:1px solid #ccc;border-radius:4px;flex-shrink:0}
+.slide-canvas *{position:absolute}
+table{border-collapse:collapse;width:100%;font-size:10.5px}
+th{padding:3px 7px;text-align:left;font-weight:600;color:#666;white-space:nowrap;border-bottom:1px solid #ddd}
+td{padding:3px 7px;white-space:nowrap}
+.logo-preview-row{display:flex;gap:8px;align-items:flex-start;margin-top:8px}
+.logo-box-preview{width:120px;height:46px;border-radius:5px;border:.5px solid #ddd;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.logo-box-preview img{max-width:90%;max-height:90%;object-fit:contain}
+.checker{background-image:linear-gradient(45deg,#e0e0e0 25%,transparent 25%),linear-gradient(-45deg,#e0e0e0 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#e0e0e0 75%),linear-gradient(-45deg,transparent 75%,#e0e0e0 75%);background-size:10px 10px;background-position:0 0,0 5px,5px -5px,-5px 0;background-color:#f5f5f5}
+.tags-row{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-top:7px}
+.info-box{background:#fafafa;border:.5px solid #ddd;border-radius:9px;padding:11px 13px}
+.flex-row{display:flex;gap:12px;align-items:flex-start}
+.flex1{flex:1}
+.mt8{margin-top:8px}
+.mt12{margin-top:12px}
+.mt14{margin-top:14px}
+.mb6{margin-bottom:6px}
+.gap8{gap:8px}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <div class="header-bar"></div>
+    <div>
+      <p>JAKALA</p>
+      <h1>Generatore schede prodotto</h1>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('upload')">1. Dati</button>
+    <button class="tab" onclick="showTab('design')">2. Stile</button>
+    <button class="tab" onclick="showTab('preview')">3. Anteprima</button>
+    <button class="tab" onclick="showTab('generate')">4. Genera PPTX</button>
+  </div>
+
+  <div id="errorBox" class="error"></div>
+
+  <!-- TAB 1: DATI -->
+  <div id="panel-upload" class="panel active">
+    <div style="display:flex;flex-direction:column;gap:13px">
+
+      <div>
+        <p class="mb6" style="font-weight:500">File Excel (.xlsx)</p>
+        <div class="dropzone" id="dz-excel" onclick="document.getElementById('inp-excel').click()"
+          ondragover="dzDrag(event,'dz-excel',true)" ondragleave="dzDrag(event,'dz-excel',false)"
+          ondrop="dzDrop(event,'excel')">
+          <input type="file" id="inp-excel" accept=".xlsx,.xls" style="display:none" onchange="handleExcelFiles(this.files)">
+          <div class="icon">XLS</div>
+          <div class="label" id="excel-label">Trascina il file Excel</div>
+          <div class="hint">Colonne: Brand, Titolo prodotto, Caratteristica Distintiva, Descrizione prodotto, Colore, Dimensione, Immagine, Tag</div>
+        </div>
+        <div class="tags-row" id="columns-row" style="display:none"></div>
+      </div>
+
+      <div>
+        <p class="mb6" style="font-weight:500">Immagini prodotto</p>
+        <div class="dropzone" id="dz-images"
+          ondragover="dzDrag(event,'dz-images',true)" ondragleave="dzDrag(event,'dz-images',false)"
+          ondrop="dzDrop(event,'images')" style="cursor:default">
+          <input type="file" id="inp-images" accept="image/*" multiple style="display:none" onchange="handleImageFiles(this.files)">
+          <input type="file" id="inp-images-folder" style="display:none" webkitdirectory onchange="handleImageFiles(this.files)">
+          <div class="icon">IMG</div>
+          <div class="label" id="images-label">Trascina le immagini o usa i pulsanti</div>
+          <div class="hint" style="margin-bottom:10px">Il nome file deve corrispondere alla colonna Immagine nell'Excel</div>
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+            <button type="button" onclick="document.getElementById('inp-images').click()" style="padding:5px 14px;font-size:11.5px;border-radius:5px;border:1px solid #002060;background:#fff;color:#002060;cursor:pointer;font-weight:500">Seleziona file singoli</button>
+            <button type="button" onclick="document.getElementById('inp-images-folder').click()" style="padding:5px 14px;font-size:11.5px;border-radius:5px;border:1px solid #002060;background:#002060;color:#fff;cursor:pointer;font-weight:500">Seleziona cartella</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-box">
+        <p style="font-weight:500;margin-bottom:7px;font-size:12px">Formato atteso - tutti i campi sono opzionali tranne Titolo prodotto</p>
+        <div style="overflow-x:auto">
+          <table>
+            <thead><tr id="example-head"></tr></thead>
+            <tbody id="example-body"></tbody>
+          </table>
+        </div>
+        <p style="font-size:10px;color:#666;margin-top:6px">Le celle vuote non generano elementi sulla slide.</p>
+      </div>
+
+      <button class="btn" onclick="showTab('design')" id="btn-to-design" style="display:none">Continua: Stile</button>
+    </div>
+  </div>
+
+  <!-- TAB 2: STILE -->
+  <div id="panel-design" class="panel">
+    <div style="display:flex;flex-direction:column;gap:18px">
+
+      <div>
+        <p class="section-title">Logo aziendale</p>
+        <div class="flex-row">
+          <div class="flex1">
+            <div class="dropzone dropzone-small" onclick="document.getElementById('inp-logo').click()"
+              ondragover="dzDrag(event,'dz-logo',true)" ondragleave="dzDrag(event,'dz-logo',false)"
+              ondrop="dzDrop(event,'logo')" id="dz-logo">
+              <input type="file" id="inp-logo" accept="image/*" style="display:none" onchange="handleLogoFile(this.files)">
+              <div class="label" id="logo-label">Carica logo (PNG/SVG)</div>
+              <div class="hint">In alto a destra su ogni slide</div>
+            </div>
+          </div>
+          <div id="logo-preview-area" style="display:none">
+            <div class="logo-preview-row">
+              <div>
+                <div style="font-size:9.5px;color:#666;text-align:center;margin-bottom:3px">Trasparente</div>
+                <div class="logo-box-preview checker"><img id="logo-prev-1" src="" alt="logo"></div>
+              </div>
+              <div>
+                <div style="font-size:9.5px;color:#666;text-align:center;margin-bottom:3px">Su header</div>
+                <div class="logo-box-preview" id="logo-prev-bg"><img id="logo-prev-2" src="" alt="logo"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <p class="section-title">Colori elementi layout</p>
+        <div class="grid-colors" id="layout-colors"></div>
+      </div>
+
+      <div>
+        <p class="section-title">Colori font</p>
+        <div class="grid-colors" id="font-colors"></div>
+      </div>
+
+      <div>
+        <p class="section-title">Famiglia font</p>
+        <div class="grid2">
+          <div>
+            <label style="font-size:10.5px;font-weight:500;color:#666;display:block;margin-bottom:4px">Titoli e brand</label>
+            <select class="font-select" id="sel-fontTitle" onchange="cfg.fontTitle=this.value;renderPreview()"></select>
+          </div>
+          <div>
+            <label style="font-size:10.5px;font-weight:500;color:#666;display:block;margin-bottom:4px">Corpo testo</label>
+            <select class="font-select" id="sel-fontBody" onchange="cfg.fontBody=this.value;renderPreview()"></select>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <p class="section-title">Dimensioni caratteri (pt)</p>
+        <div class="grid-sizes" id="size-sliders"></div>
+      </div>
+
+      <div>
+        <p class="section-title">Anteprima slide</p>
+        <p style="font-size:11px;color:#666;margin-bottom:10px">La preview si aggiorna in tempo reale ad ogni modifica. Usa dati di esempio se non hai ancora caricato un Excel.</p>
+        <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap">
+          <span style="font-size:11.5px;color:#666">Zoom:</span>
+          <button class="zoom-btn" onclick="setDesignZoom(0.45)">45%</button>
+          <button class="zoom-btn active" id="dzoom-60" onclick="setDesignZoom(0.6)">60%</button>
+          <button class="zoom-btn" onclick="setDesignZoom(0.8)">80%</button>
+          <button class="zoom-btn" onclick="setDesignZoom(1.0)">100%</button>
+        </div>
+        <div style="overflow-x:auto;padding-bottom:8px">
+          <div id="design-slide-wrap"></div>
+        </div>
+      </div>
+
+      <button class="btn" onclick="showTab('preview')">Vedi anteprima</button>
+    </div>
+  </div>
+
+  <!-- TAB 3: ANTEPRIMA -->
+  <div id="panel-preview" class="panel">
+    <div id="no-slides-msg" style="text-align:center;padding:40px 0;color:#666">Carica prima un file Excel nel tab Dati</div>
+    <div id="preview-area" style="display:none">
+      <div class="preview-controls">
+        <div style="display:flex;gap:8px;align-items:center">
+          <button class="nav-btn" id="btn-prev" onclick="navPreview(-1)">&lt;</button>
+          <span style="font-size:13px;color:#666" id="slide-counter">Slide 1 di 1</span>
+          <button class="nav-btn" id="btn-next" onclick="navPreview(1)">&gt;</button>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center">
+          <span style="font-size:11.5px;color:#666">Zoom:</span>
+          <button class="zoom-btn" onclick="setZoom(0.45)">45%</button>
+          <button class="zoom-btn active" onclick="setZoom(0.6)">60%</button>
+          <button class="zoom-btn" onclick="setZoom(0.8)">80%</button>
+          <button class="zoom-btn" onclick="setZoom(1.0)">100%</button>
+        </div>
+      </div>
+      <div class="slide-preview-wrap">
+        <div id="slide-canvas-wrap"></div>
+      </div>
+      <div class="tags-row mt14" id="preview-badges"></div>
+      <button class="btn mt12" onclick="showTab('generate')">Genera PPTX</button>
+    </div>
+  </div>
+
+  <!-- TAB 4: GENERA -->
+  <div id="panel-generate" class="panel">
+    <div style="display:flex;flex-direction:column;gap:13px">
+
+      <div class="info-box">
+        <p style="font-weight:500;margin-bottom:9px">Riepilogo</p>
+        <div class="grid3">
+          <div class="stat-box"><div class="stat-label">Slide</div><div class="stat-val" id="stat-slides">-</div></div>
+          <div class="stat-box"><div class="stat-label">Immagini</div><div class="stat-val" id="stat-images">-</div></div>
+          <div class="stat-box"><div class="stat-label">Output</div><div class="stat-val">.pptx</div></div>
+        </div>
+      </div>
+
+      <div id="progress-wrap" style="display:none">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+          <span style="font-size:12px;color:#666">Generazione in corso...</span>
+          <span style="font-size:12px;font-weight:600;color:#002060" id="progress-pct">0%</span>
+        </div>
+        <div class="progress-bar-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+      </div>
+
+      <div id="successBox" class="success"></div>
+
+      <button class="btn btn-lg" id="btn-generate" onclick="generatePptx()">Scarica PPTX</button>
+      <p style="font-size:11px;color:#666">Tutto avviene nel browser - nessun dato viene inviato a server esterni.</p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── STATE ──────────────────────────────────────────────────────────────────
+var slides = [];
+var imageMap = {};
+var imageCount = 0;
+var logoSrc = null;
+var logoData = null;
+var previewIdx = 0;
+var zoomLevel = 0.6;
+var designZoomLevel = 0.6;
+
+var SLIDE_W = 13.33, SLIDE_H = 7.5;
+var L = {
+  header:      {x:-0.008,y:0.008, w:7.965,h:0.685},
+  logoBox:     {x:11.203,y:0.053, w:1.878,h:0.632},
+  brand:       {x:0.350, y:0.130, w:3.000,h:0.286},
+  tagBg:       {x:0.350, y:1.000, w:1.800,h:0.320},
+  tagTxt:      {x:0.350, y:1.000, w:1.800,h:0.261},
+  title:       {x:0.350, y:1.450, w:7.600,h:0.606},
+  sepLine:     {x:0.350, y:2.320, w:3.500,h:0.040},
+  feature:     {x:0.300, y:2.468, w:7.600,h:0.320},
+  desc:        {x:0.350, y:3.200, w:7.500,h:2.200},
+  specsBg:     {x:0.350, y:6.269, w:7.500,h:0.450},
+  specsTxt:    {x:0.450, y:6.299, w:7.300,h:0.380},
+  imgBox:      {x:8.381, y:0.853, w:4.700,h:6.300},
+  leftBar:     {x:0.000, y:0.366, w:0.060,h:7.134},
+  footerLabel: {x:0.350, y:7.100, w:5.700,h:0.300},
+  footerNum:   {x:12.413,y:7.211, w:0.737,h:0.236}
+};
+
+var FONTS = ["Raleway","Calibri","Arial","Helvetica","Georgia","Trebuchet MS","Cambria","Garamond","Poppins","Open Sans"];
+
+var cfg = {
+  colorHeader:"#010066", colorLogoBox:"#FFFFFF", colorLogoBoxBorder:"#FFFFFF",
+  colorTagBg:"#E2001A", colorSepLine:"#E2001A", colorSpecsBg:"#F2F4F8",
+  colorSpecsBorder:"#DDDDDD", colorImgBox:"#FFFFFF", colorImgBorder:"#FFFFFF",
+  colorLeftBar:"#002060", colorSfondo:"#FFFFFF",
+  colorFontBrand:"#FFFFFF", colorFontTag:"#FFFFFF", colorFontTitle:"#010066",
+  colorFontFeature:"#E2001A", colorFontDesc:"#555555", colorFontSpecs:"#444444",
+  colorFontFooter:"#555555",
+  fontTitle:"Raleway", fontBody:"Raleway",
+  sizeBrand:11, sizeTag:8, sizeTitle:30, sizeFeature:13,
+  sizeDesc:11, sizeSpecs:10, sizeFooter:8
+};
+
+var FIELDS = ["Brand","Titolo prodotto","Caratteristica Distintiva","Descrizione prodotto","Colore","Dimensione","Immagine","Tag"];
+var EXAMPLE_ROWS = [
+  ["Nike","Air Max 90","Suola Air","Sneaker lifestyle iconica.","Bianco/Rosso","42 EU","airmax90.jpg","Footwear"],
+  ["Adidas","Stan Smith","Pelle vegana","Scarpa tennis classica.","","41 EU","stansmith.jpg",""],
+  ["","Prodotto Test","Solo caratteristica","Descrizione breve.","Nero","","","Accessori"]
+];
+
+// ── INIT ───────────────────────────────────────────────────────────────────
+window.onload = function() {
+  buildExampleTable();
+  buildColorInputs();
+  buildSizeSliders();
+  buildFontSelects();
+};
+
+// ── TABS ───────────────────────────────────────────────────────────────────
+function showTab(id) {
+  document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active');});
+  document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active');});
+  document.getElementById('panel-'+id).classList.add('active');
+  var tabs = ['upload','design','preview','generate'];
+  var idx = tabs.indexOf(id);
+  document.querySelectorAll('.tab')[idx].classList.add('active');
+  if (id === 'design') renderDesignPreview();
+  if (id === 'preview') updatePreviewPanel();
+  if (id === 'generate') updateGeneratePanel();
+}
+
+// ── DRAG & DROP ────────────────────────────────────────────────────────────
+function dzDrag(e, id, on) { e.preventDefault(); document.getElementById(id).classList.toggle('drag', on); }
+function dzDrop(e, type) {
+  e.preventDefault();
+  var el = e.currentTarget;
+  el.classList.remove('drag');
+  var files = e.dataTransfer.files;
+  if (!files.length) return;
+  if (type === 'excel') handleExcelFiles(files);
+  else if (type === 'images') handleImageFiles(files);
+  else if (type === 'logo') handleLogoFile(files);
+}
+
+// ── EXCEL ──────────────────────────────────────────────────────────────────
+function handleExcelFiles(files) {
+  if (!files || !files[0]) return;
+  if (!window.XLSX) { showError("Libreria non ancora pronta, riprova tra un secondo."); return; }
+  var file = files[0];
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      var wb = XLSX.read(e.target.result, {type:"array"});
+      var data = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {defval:""});
+      if (!data.length) { showError("Il file Excel sembra vuoto."); return; }
+      slides = data;
+      document.getElementById('excel-label').textContent = "Caricato: " + file.name;
+      var cols = Object.keys(data[0]);
+      var row = document.getElementById('columns-row');
+      row.style.display = 'flex';
+      row.innerHTML = '<span class="badge green">'+data.length+' righe</span> ' +
+        cols.map(function(c){return '<span class="badge">'+c+'</span>';}).join(' ');
+      document.getElementById('btn-to-design').style.display = 'inline-block';
+      previewIdx = 0;
+    } catch(err) { showError("Errore lettura: " + err.message); }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+// ── IMAGES ─────────────────────────────────────────────────────────────────
+function handleImageFiles(files) {
+  if (!files) return;
+  Array.from(files).forEach(function(file) {
+    var fr = new FileReader();
+    fr.onload = function(e) {
+      imageMap[file.name] = e.target.result;
+      imageMap[file.name.replace(/\.[^/.]+$/, "")] = e.target.result;
+      imageCount++;
+      document.getElementById('images-label').textContent = imageCount + " immagini caricate";
+    };
+    fr.readAsDataURL(file);
+  });
+}
+
+// ── LOGO ───────────────────────────────────────────────────────────────────
+function handleLogoFile(files) {
+  if (!files || !files[0]) return;
+  var fr = new FileReader();
+  fr.onload = function(e) {
+    logoSrc = e.target.result;
+    logoData = e.target.result;
+    document.getElementById('logo-label').textContent = "Logo caricato";
+    document.getElementById('logo-prev-1').src = logoSrc;
+    document.getElementById('logo-prev-2').src = logoSrc;
+    document.getElementById('logo-prev-bg').style.background = cfg.colorHeader;
+    document.getElementById('logo-preview-area').style.display = 'block';
+    renderPreview();
+    renderDesignPreview();
+  };
+  fr.readAsDataURL(files[0]);
+}
+
+// ── EXAMPLE TABLE ──────────────────────────────────────────────────────────
+function buildExampleTable() {
+  var head = document.getElementById('example-head');
+  head.innerHTML = FIELDS.map(function(f){return '<th>'+f+'</th>';}).join('');
+  var body = document.getElementById('example-body');
+  body.innerHTML = EXAMPLE_ROWS.map(function(row){
+    return '<tr>'+row.map(function(cell){
+      return '<td style="color:'+(cell?'#1a1a1a':'#bbb')+';font-style:'+(cell?'normal':'italic')+'">'+( cell||'vuoto')+'</td>';
+    }).join('')+'</tr>';
+  }).join('');
+}
+
+// ── STYLE PANEL BUILDERS ───────────────────────────────────────────────────
+var LAYOUT_COLORS = [
+  ["colorHeader","Header"],["colorSfondo","Sfondo slide"],["colorLeftBar","Barra sinistra"],
+  ["colorLogoBox","Box logo (sfondo)"],["colorLogoBoxBorder","Box logo (bordo)"],
+  ["colorTagBg","Badge tag"],["colorSepLine","Linea separatrice"],
+  ["colorSpecsBg","Box specs (sfondo)"],["colorSpecsBorder","Box specs (bordo)"],
+  ["colorImgBox","Box immagine (sfondo)"],["colorImgBorder","Box immagine (bordo)"]
+];
+var FONT_COLORS = [
+  ["colorFontBrand","Brand (header)"],["colorFontTag","Tag"],
+  ["colorFontTitle","Titolo prodotto"],["colorFontFeature","Caratteristica"],
+  ["colorFontDesc","Descrizione"],["colorFontSpecs","Specs"],["colorFontFooter","Footer"]
+];
+var SIZES = [
+  ["sizeBrand","Brand",7,18],["sizeTag","Tag",6,14],["sizeTitle","Titolo",16,48],
+  ["sizeFeature","Caratteristica",8,22],["sizeDesc","Descrizione",7,18],
+  ["sizeSpecs","Specs",7,16],["sizeFooter","Footer",6,12]
+];
+
+function buildColorInputs() {
+  function makeGrid(containerId, pairs) {
+    var el = document.getElementById(containerId);
+    el.innerHTML = pairs.map(function(p){
+      var key = p[0], label = p[1];
+      return '<div class="color-input-wrap">'+
+        '<label>'+label+'</label>'+
+        '<div class="color-row">'+
+        '<input type="color" id="cpick-'+key+'" value="'+cfg[key]+'" oninput="updateCfg(\''+key+'\',this.value)" onchange="updateCfg(\''+key+'\',this.value)">'+
+        '<input type="text" value="'+cfg[key]+'" id="ctxt-'+key+'" oninput="syncColor(\''+key+'\',this.value)" onchange="syncColor(\''+key+'\',this.value)" onblur="syncColor(\''+key+'\',this.value)">'+
+        '</div></div>';
+    }).join('');
+  }
+  makeGrid('layout-colors', LAYOUT_COLORS);
+  makeGrid('font-colors', FONT_COLORS);
+}
+
+function buildSizeSliders() {
+  var el = document.getElementById('size-sliders');
+  el.innerHTML = SIZES.map(function(s){
+    var key=s[0],label=s[1],mn=s[2],mx=s[3];
+    return '<div class="size-wrap">'+
+      '<label>'+label+' <span id="sval-'+key+'">'+cfg[key]+'pt</span></label>'+
+      '<input type="range" min="'+mn+'" max="'+mx+'" step="0.5" value="'+cfg[key]+'" oninput="updateSize(\''+key+'\',this.value)">'+
+      '<div class="size-minmax"><span>'+mn+'pt</span><span>'+mx+'pt</span></div>'+
+      '</div>';
+  }).join('');
+}
+
+function buildFontSelects() {
+  ['fontTitle','fontBody'].forEach(function(key){
+    var sel = document.getElementById('sel-'+key);
+    sel.innerHTML = FONTS.map(function(f){
+      return '<option value="'+f+'"'+(cfg[key]===f?' selected':'')+'>'+f+'</option>';
+    }).join('');
+  });
+}
+
+function syncColor(key, val) {
+  var clean = val.trim();
+  // Add # if missing
+  if (clean.length > 0 && clean[0] !== '#') clean = '#' + clean;
+  // Expand 3-digit hex to 6-digit
+  if (/^#[0-9a-fA-F]{3}$/.test(clean)) {
+    clean = '#' + clean[1]+clean[1]+clean[2]+clean[2]+clean[3]+clean[3];
+  }
+  // Update text input to show clean value
+  var txt = document.getElementById('ctxt-'+key);
+  if (txt && txt !== document.activeElement) txt.value = clean;
+  // Only sync picker and preview if valid 6-digit hex
+  if (/^#[0-9a-fA-F]{6}$/.test(clean)) {
+    cfg[key] = clean;
+    var picker = document.getElementById('cpick-'+key);
+    if (picker) { try { picker.value = clean; } catch(e){} }
+    renderPreview();
+    renderDesignPreview();
+  }
+}
+function updateCfg(key, val) {
+  cfg[key] = val;
+  var txt = document.getElementById('ctxt-'+key);
+  if (txt && txt !== document.activeElement) txt.value = val;
+  var picker = document.getElementById('cpick-'+key);
+  if (picker && picker !== document.activeElement) {
+    try { picker.value = val; } catch(e) {}
+  }
+  if (key === 'colorHeader' && document.getElementById('logo-prev-bg')) {
+    document.getElementById('logo-prev-bg').style.background = val;
+  }
+  renderPreview();
+  renderDesignPreview();
+}
+
+function updateSize(key, val) {
+  cfg[key] = parseFloat(val);
+  var lbl = document.getElementById('sval-'+key);
+  if (lbl) lbl.textContent = val + 'pt';
+  renderPreview();
+  renderDesignPreview();
+}
+
+// ── FIELD EXTRACTION ───────────────────────────────────────────────────────
+function getField(row) {
+  var keys = Array.prototype.slice.call(arguments, 1);
+  for (var i=0;i<keys.length;i++) {
+    var v = row[keys[i]];
+    if (v !== undefined && v !== null && String(v).trim() !== "") return String(v).trim();
+  }
+  return "";
+}
+function extractFields(row) {
+  return {
+    brand:   getField(row,"Brand","brand"),
+    title:   getField(row,"Titolo prodotto","Titolo","titolo"),
+    feature: getField(row,"Caratteristica Distintiva","Caratteristica","caratteristica"),
+    desc:    getField(row,"Descrizione prodotto","Descrizione","descrizione","Corpo","corpo"),
+    color:   getField(row,"Colore","colore"),
+    size:    getField(row,"Dimensione","dimensione","Size","size"),
+    imgName: getField(row,"Immagine","immagine","Image","image"),
+    tag:     getField(row,"Tag","tag","Categoria","categoria")
+  };
+}
+
+// ── PREVIEW ────────────────────────────────────────────────────────────────
+function updatePreviewPanel() {
+  var noMsg = document.getElementById('no-slides-msg');
+  var area = document.getElementById('preview-area');
+  if (!slides.length) { noMsg.style.display='block'; area.style.display='none'; return; }
+  noMsg.style.display='none'; area.style.display='block';
+  updateCounter();
+  renderPreview();
+  var badges = document.getElementById('preview-badges');
+  badges.innerHTML = (imageCount > 0 ? '<span class="badge green">'+imageCount+' immagini</span>' : '<span class="badge">Nessuna immagine</span>') +
+    (logoSrc ? ' <span class="badge green">Logo caricato</span>' : '');
+}
+
+function navPreview(dir) {
+  previewIdx = Math.max(0, Math.min(slides.length-1, previewIdx+dir));
+  updateCounter();
+  renderPreview();
+}
+function updateCounter() {
+  document.getElementById('slide-counter').textContent = 'Slide '+(previewIdx+1)+' di '+slides.length;
+  document.getElementById('btn-prev').disabled = previewIdx === 0;
+  document.getElementById('btn-next').disabled = previewIdx === slides.length-1;
+}
+function setDesignZoom(z) {
+  designZoomLevel = z;
+  document.querySelectorAll('#panel-design .zoom-btn').forEach(function(b){
+    b.classList.toggle('active', Math.abs(parseFloat(b.textContent)/100 - z) < 0.01);
+  });
+  renderDesignPreview();
+}
+
+function renderDesignPreview() {
+  var wrap = document.getElementById('design-slide-wrap');
+  if (!wrap) return;
+  // Use first slide if loaded, otherwise use example data
+  var row;
+  if (slides.length > 0) {
+    row = slides[0];
+  } else {
+    row = {
+      "Brand": "NIKE",
+      "Titolo prodotto": "Air Max 90",
+      "Caratteristica Distintiva": "Suola Air visibile al tallone",
+      "Descrizione prodotto": "Sneaker lifestyle iconica con sistema di ammortizzazione Air. Tomaia in mesh e pelle sintetica per massima traspirabilita.",
+      "Colore": "Bianco/Rosso",
+      "Dimensione": "42 EU",
+      "Immagine": "",
+      "Tag": "Footwear"
+    };
+  }
+  var W = 780 * designZoomLevel, H = 438 * designZoomLevel;
+  var sx = W/SLIDE_W, sy = H/SLIDE_H;
+  var f = extractFields(row);
+  var imgSrc = f.imgName ? (imageMap[f.imgName] || imageMap[f.imgName.replace(/\.[^/.]+$/,'')] || null) : null;
+
+  function px(v){ return (v*sx)+'px'; }
+  function py(v){ return (v*sy)+'px'; }
+  function box(el, extra) {
+    return 'left:'+px(el.x)+';top:'+py(el.y)+';width:'+px(el.w)+';height:'+py(el.h)+';'+(extra||'');
+  }
+  function fs(pt){ return (pt/72*sy*1.1)+'px'; }
+
+  var tagW = f.tag ? Math.min(f.tag.length*0.13+0.5, 3.2) : 1.8;
+  var specText = [f.color?'Colore: '+f.color:'', f.size?'Dimensione: '+f.size:''].filter(Boolean).join('  |  ');
+
+  var html = '<div class="slide-canvas" style="width:'+W+'px;height:'+H+'px;background:'+cfg.colorSfondo+'">' +
+    '<div style="'+box(L.leftBar)+'background:'+cfg.colorLeftBar+'"></div>' +
+    '<div style="'+box(L.header,'z-index:1;background:'+cfg.colorHeader+';')+'"></div>' +
+    (f.brand ? '<div style="'+box(L.brand,'z-index:2;display:flex;align-items:center;')+'"><span style="font-size:'+fs(cfg.sizeBrand)+';font-weight:700;color:'+cfg.colorFontBrand+';font-family:'+cfg.fontTitle+';text-transform:uppercase;letter-spacing:.07em;white-space:nowrap;overflow:hidden">'+esc(f.brand)+'</span></div>' : '') +
+    '<div style="'+box(L.logoBox,'z-index:2;background:'+cfg.colorLogoBox+';border:.5px solid '+cfg.colorLogoBoxBorder+';overflow:hidden;')+'">'+
+      (logoSrc
+        ? '<img src="'+logoSrc+'" style="position:absolute;right:4%;top:50%;transform:translateY(-50%);max-height:80%;max-width:85%;object-fit:contain;">'
+        : '<span style="position:absolute;right:8%;top:50%;transform:translateY(-50%);font-size:'+fs(7)+';color:#aaa">LOGO</span>') +
+    '</div>' +
+    (f.tag ? '<div style="'+box({x:L.tagBg.x,y:L.tagBg.y,w:tagW,h:L.tagBg.h},'z-index:2;background:'+cfg.colorTagBg+';border-radius:3px;')+'"></div>'+
+      '<div style="'+box({x:L.tagTxt.x,y:L.tagTxt.y,w:tagW,h:L.tagTxt.h},'z-index:3;display:flex;align-items:center;justify-content:center;')+'"><span style="font-size:'+fs(cfg.sizeTag)+';font-weight:700;color:'+cfg.colorFontTag+';text-transform:uppercase;font-family:'+cfg.fontTitle+'">'+esc(f.tag)+'</span></div>' : '') +
+    (f.title ? '<div style="'+box(L.title,'z-index:2;display:flex;align-items:center;overflow:hidden;')+'"><span style="font-size:'+fs(cfg.sizeTitle)+';font-weight:700;color:'+cfg.colorFontTitle+';font-family:'+cfg.fontTitle+';line-height:1.1">'+esc(f.title)+'</span></div>' : '') +
+    '<div style="'+box(L.sepLine,'z-index:2;background:'+cfg.colorSepLine+';')+'"></div>' +
+    (f.feature ? '<div style="'+box(L.feature,'z-index:2;display:flex;align-items:center;overflow:hidden;')+'"><span style="font-size:'+fs(cfg.sizeFeature)+';font-weight:700;font-style:italic;color:'+cfg.colorFontFeature+';font-family:'+cfg.fontTitle+'">'+esc(f.feature)+'</span></div>' : '') +
+    (f.desc ? '<div style="'+box(L.desc,'z-index:2;overflow:hidden;')+'"><span style="font-size:'+fs(cfg.sizeDesc)+';color:'+cfg.colorFontDesc+';font-family:'+cfg.fontBody+';line-height:1.4;display:block">'+esc(f.desc)+'</span></div>' : '') +
+    ((f.color||f.size) ? '<div style="'+box(L.specsBg,'z-index:2;background:'+cfg.colorSpecsBg+';border:.5px solid '+cfg.colorSpecsBorder+';border-radius:3px;')+'"></div>'+
+      '<div style="'+box(L.specsTxt,'z-index:3;display:flex;align-items:center;')+'"><span style="font-size:'+fs(cfg.sizeSpecs)+';color:'+cfg.colorFontSpecs+';font-family:'+cfg.fontBody+'">'+esc(specText)+'</span></div>' : '') +
+    '<div style="'+box(L.imgBox,'z-index:2;background:'+cfg.colorImgBox+';border:.5px solid '+cfg.colorImgBorder+';display:flex;align-items:center;justify-content:center;')+'">'+
+      (imgSrc ? '<img src="'+imgSrc+'" style="max-width:100%;max-height:100%;object-fit:contain;display:block">' : '<span style="font-size:'+fs(9)+';color:#bbb;font-family:'+cfg.fontBody+'">Immagine prodotto</span>') +
+    '</div>' +
+    '<div style="'+box(L.footerLabel,'z-index:2;display:flex;align-items:center;')+'"><span style="font-size:'+fs(cfg.sizeFooter)+';color:'+cfg.colorFontFooter+';font-family:'+cfg.fontBody+'">Scheda prodotto</span></div>' +
+    '<div style="'+box(L.footerNum,'z-index:2;display:flex;align-items:center;justify-content:flex-end;')+'"><span style="font-size:'+fs(cfg.sizeFooter)+';color:'+cfg.colorFontFooter+';font-family:'+cfg.fontBody+'">1 / N</span></div>' +
+    '</div>';
+
+  wrap.innerHTML = html;
+}
+
+function setZoom(z) {
+  zoomLevel = z;
+  document.querySelectorAll('.zoom-btn').forEach(function(b){
+    b.classList.toggle('active', Math.round(parseFloat(b.textContent))/100 === z);
+  });
+  renderPreview();
+}
+
+
+
+function renderPreview() {
+  if (!slides.length) return;
+  var wrap = document.getElementById('slide-canvas-wrap');
+  var W = 780 * zoomLevel, H = 438 * zoomLevel;
+  var sx = W/SLIDE_W, sy = H/SLIDE_H;
+  var f = extractFields(slides[previewIdx]);
+  var imgSrc = f.imgName ? (imageMap[f.imgName] || imageMap[f.imgName.replace(/\.[^/.]+$/,'')] || null) : null;
+
+  function px(v){ return (v*sx)+'px'; }
+  function py(v){ return (v*sy)+'px'; }
+  function box(el, extra) {
+    return 'left:'+px(el.x)+';top:'+py(el.y)+';width:'+px(el.w)+';height:'+py(el.h)+';'+(extra||'');
+  }
+  function fs(pt){ return (pt/72*sy*1.1)+'px'; }
+
+  var tagW = f.tag ? Math.min(f.tag.length*0.13+0.5, 3.2) : 1.8;
+  var specText = [f.color?'Colore: '+f.color:'', f.size?'Dimensione: '+f.size:''].filter(Boolean).join('  |  ');
+
+  var html = '<div class="slide-canvas" style="width:'+W+'px;height:'+H+'px;background:'+cfg.colorSfondo+'">' +
+    '<div style="'+box(L.leftBar)+'background:'+cfg.colorLeftBar+'"></div>' +
+    '<div style="'+box(L.header,'z-index:1;background:'+cfg.colorHeader+';')+'"></div>' +
+    (f.brand ? '<div style="'+box(L.brand,'z-index:2;display:flex;align-items:center;')+'"><span style="font-size:'+fs(cfg.sizeBrand)+';font-weight:700;color:'+cfg.colorFontBrand+';font-family:'+cfg.fontTitle+';text-transform:uppercase;letter-spacing:.07em;white-space:nowrap;overflow:hidden">'+esc(f.brand)+'</span></div>' : '') +
+    '<div style="'+box(L.logoBox,'z-index:2;background:'+cfg.colorLogoBox+';border:.5px solid '+cfg.colorLogoBoxBorder+';overflow:hidden;')+'">'+
+      (logoSrc
+        ? '<img src="'+logoSrc+'" style="position:absolute;right:4%;top:50%;transform:translateY(-50%);max-height:80%;max-width:85%;object-fit:contain;">'
+        : '<span style="position:absolute;right:8%;top:50%;transform:translateY(-50%);font-size:'+fs(7)+';color:#aaa">LOGO</span>') +
+    '</div>' +
+    (f.tag ? '<div style="'+box({x:L.tagBg.x,y:L.tagBg.y,w:tagW,h:L.tagBg.h},'z-index:2;background:'+cfg.colorTagBg+';border-radius:3px;')+'"></div>'+
+      '<div style="'+box({x:L.tagTxt.x,y:L.tagTxt.y,w:tagW,h:L.tagTxt.h},'z-index:3;display:flex;align-items:center;justify-content:center;')+'"><span style="font-size:'+fs(cfg.sizeTag)+';font-weight:700;color:'+cfg.colorFontTag+';text-transform:uppercase;font-family:'+cfg.fontTitle+'">'+esc(f.tag)+'</span></div>' : '') +
+    (f.title ? '<div style="'+box(L.title,'z-index:2;display:flex;align-items:center;overflow:hidden;')+'"><span style="font-size:'+fs(cfg.sizeTitle)+';font-weight:700;color:'+cfg.colorFontTitle+';font-family:'+cfg.fontTitle+';line-height:1.1">'+esc(f.title)+'</span></div>' : '') +
+    '<div style="'+box(L.sepLine,'z-index:2;background:'+cfg.colorSepLine+';')+'"></div>' +
+    (f.feature ? '<div style="'+box(L.feature,'z-index:2;display:flex;align-items:center;overflow:hidden;')+'"><span style="font-size:'+fs(cfg.sizeFeature)+';font-weight:700;font-style:italic;color:'+cfg.colorFontFeature+';font-family:'+cfg.fontTitle+'">'+esc(f.feature)+'</span></div>' : '') +
+    (f.desc ? '<div style="'+box(L.desc,'z-index:2;overflow:hidden;')+'"><span style="font-size:'+fs(cfg.sizeDesc)+';color:'+cfg.colorFontDesc+';font-family:'+cfg.fontBody+';line-height:1.4;display:block">'+esc(f.desc)+'</span></div>' : '') +
+    ((f.color||f.size) ? '<div style="'+box(L.specsBg,'z-index:2;background:'+cfg.colorSpecsBg+';border:.5px solid '+cfg.colorSpecsBorder+';border-radius:3px;')+'"></div>'+
+      '<div style="'+box(L.specsTxt,'z-index:3;display:flex;align-items:center;')+'"><span style="font-size:'+fs(cfg.sizeSpecs)+';color:'+cfg.colorFontSpecs+';font-family:'+cfg.fontBody+'">'+esc(specText)+'</span></div>' : '') +
+    '<div style="'+box(L.imgBox,'z-index:2;background:'+cfg.colorImgBox+';border:.5px solid '+cfg.colorImgBorder+';display:flex;align-items:center;justify-content:center;')+'">'+
+      (imgSrc ? '<img src="'+imgSrc+'" style="max-width:100%;max-height:100%;object-fit:contain;display:block">' : '<span style="font-size:'+fs(9)+';color:#bbb;font-family:'+cfg.fontBody+'">Immagine prodotto</span>') +
+    '</div>' +
+    '<div style="'+box(L.footerLabel,'z-index:2;display:flex;align-items:center;')+'"><span style="font-size:'+fs(cfg.sizeFooter)+';color:'+cfg.colorFontFooter+';font-family:'+cfg.fontBody+'">Scheda prodotto</span></div>' +
+    '<div style="'+box(L.footerNum,'z-index:2;display:flex;align-items:center;justify-content:flex-end;')+'"><span style="font-size:'+fs(cfg.sizeFooter)+';color:'+cfg.colorFontFooter+';font-family:'+cfg.fontBody+'">'+(previewIdx+1)+' / '+slides.length+'</span></div>' +
+    '</div>';
+
+  wrap.innerHTML = html;
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── GENERATE PANEL ─────────────────────────────────────────────────────────
+function updateGeneratePanel() {
+  document.getElementById('stat-slides').textContent = slides.length || '-';
+  document.getElementById('stat-images').textContent = imageCount || '-';
+  var btn = document.getElementById('btn-generate');
+  btn.textContent = 'Scarica PPTX (' + slides.length + ' slide)';
+}
+
+// ── PPTX BUILD ─────────────────────────────────────────────────────────────
+function hexNoHash(h){ return h.replace(/^#/,''); }
+function imgTypeOf(d){ if(!d)return'png'; if(d.indexOf('image/jpeg')>-1||d.indexOf('image/jpg')>-1)return'jpeg'; if(d.indexOf('image/webp')>-1)return'webp'; if(d.indexOf('image/gif')>-1)return'gif'; return'png'; }
+function fitInBox(dataUrl, bx, by, bw, bh) {
+  return new Promise(function(resolve){
+    var img=new Image();
+    img.onload=function(){
+      var iw=img.naturalWidth,ih=img.naturalHeight;
+      if(!iw||!ih){resolve({x:bx,y:by,w:bw,h:bh});return;}
+      var ir=iw/ih,br=bw/bh,fw,fh;
+      if(ir>br){fw=bw;fh=bw/ir;}else{fh=bh;fw=bh*ir;}
+      resolve({x:bx+(bw-fw)/2,y:by+(bh-fh)/2,w:fw,h:fh});
+    };
+    img.onerror=function(){resolve({x:bx,y:by,w:bw,h:bh});};
+    img.src=dataUrl;
+  });
+}
+
+async function generatePptx() {
+  if (!slides.length) { showError("Carica prima il file Excel."); return; }
+  if (!window.PptxGenJS) { showError("Libreria PPTX non ancora pronta."); return; }
+
+  var btn = document.getElementById('btn-generate');
+  btn.disabled = true;
+  document.getElementById('progress-wrap').style.display = 'block';
+  document.getElementById('successBox').classList.remove('show');
+  showError('');
+
+  var pres = new PptxGenJS();
+  pres.layout = 'LAYOUT_WIDE';
+  pres.title = 'Catalogo Prodotti';
+  var total = slides.length;
+
+  for (var i=0; i<total; i++) {
+    var f = extractFields(slides[i]);
+    var slide = pres.addSlide();
+    slide.background = {color: hexNoHash(cfg.colorSfondo)};
+    var FT=cfg.fontTitle, FB=cfg.fontBody;
+    var hasImg = !!(f.imgName && imageMap[f.imgName]);
+
+    slide.addShape(pres.shapes.RECTANGLE,{x:L.leftBar.x,y:L.leftBar.y,w:L.leftBar.w,h:L.leftBar.h,fill:{color:hexNoHash(cfg.colorLeftBar)},line:{color:hexNoHash(cfg.colorLeftBar)}});
+    // Header rectangle
+    slide.addShape(pres.shapes.RECTANGLE,{x:L.header.x,y:L.header.y,w:L.header.w,h:L.header.h,fill:{color:hexNoHash(cfg.colorHeader)},line:{color:hexNoHash(cfg.colorHeader)}});
+
+    if(f.brand) slide.addText(f.brand.toUpperCase(),{x:L.brand.x,y:L.brand.y,w:L.brand.w,h:L.brand.h,fontSize:cfg.sizeBrand,fontFace:FT,bold:true,color:hexNoHash(cfg.colorFontBrand),valign:'middle'});
+
+    slide.addShape(pres.shapes.RECTANGLE,{x:L.logoBox.x,y:L.logoBox.y,w:L.logoBox.w,h:L.logoBox.h,fill:{color:hexNoHash(cfg.colorLogoBox)},line:{color:hexNoHash(cfg.colorLogoBoxBorder),width:0.5}});
+    if(logoData){
+      var _lpad = 0.08;
+      var _lf = await fitInBox(logoData, L.logoBox.x+_lpad, L.logoBox.y+_lpad, L.logoBox.w-_lpad*2, L.logoBox.h-_lpad*2);
+      // Right-align: shift x to right edge
+      var _lright = L.logoBox.x + L.logoBox.w - _lpad - _lf.w;
+      var _lmid = L.logoBox.y + (L.logoBox.h - _lf.h) / 2;
+      slide.addImage({data:logoData, type:imgTypeOf(logoData), x:_lright, y:_lmid, w:_lf.w, h:_lf.h});
+    }
+
+    if(f.tag){var tw=Math.min(f.tag.length*0.13+0.5,3.2);slide.addShape(pres.shapes.ROUNDED_RECTANGLE,{x:L.tagBg.x,y:L.tagBg.y,w:tw,h:L.tagBg.h,fill:{color:hexNoHash(cfg.colorTagBg)},line:{color:hexNoHash(cfg.colorTagBg)},rectRadius:0.05});slide.addText(f.tag.toUpperCase(),{x:L.tagTxt.x,y:L.tagTxt.y,w:tw,h:L.tagTxt.h,fontSize:cfg.sizeTag,fontFace:FT,bold:true,color:hexNoHash(cfg.colorFontTag),align:'center',valign:'middle',charSpacing:1.5});}
+    if(f.title) slide.addText(f.title,{x:L.title.x,y:L.title.y,w:L.title.w,h:L.title.h,fontSize:cfg.sizeTitle,fontFace:FT,bold:true,color:hexNoHash(cfg.colorFontTitle),valign:'middle',autoFit:true});
+    slide.addShape(pres.shapes.RECTANGLE,{x:L.sepLine.x,y:L.sepLine.y,w:L.sepLine.w,h:L.sepLine.h,fill:{color:hexNoHash(cfg.colorSepLine)},line:{color:hexNoHash(cfg.colorSepLine)}});
+    if(f.feature) slide.addText(f.feature,{x:L.feature.x,y:L.feature.y,w:L.feature.w,h:L.feature.h,fontSize:cfg.sizeFeature,fontFace:FT,bold:true,italic:true,color:hexNoHash(cfg.colorFontFeature),valign:'middle'});
+    if(f.desc) slide.addText(f.desc,{x:L.desc.x,y:L.desc.y,w:L.desc.w,h:L.desc.h,fontSize:cfg.sizeDesc,fontFace:FB,color:hexNoHash(cfg.colorFontDesc),valign:'top',paraSpaceAfter:3,lineSpacingMultiple:1.35});
+
+    if(f.color||f.size){
+      var sp=[f.color?'Colore: '+f.color:'',f.size?'Dimensione: '+f.size:''].filter(Boolean).join('     |     ');
+      slide.addShape(pres.shapes.ROUNDED_RECTANGLE,{x:L.specsBg.x,y:L.specsBg.y,w:L.specsBg.w,h:L.specsBg.h,fill:{color:hexNoHash(cfg.colorSpecsBg)},line:{color:hexNoHash(cfg.colorSpecsBorder),width:0.5},rectRadius:0.05});
+      slide.addText(sp,{x:L.specsTxt.x,y:L.specsTxt.y,w:L.specsTxt.w,h:L.specsTxt.h,fontSize:cfg.sizeSpecs,fontFace:FB,color:hexNoHash(cfg.colorFontSpecs),valign:'middle'});
+    }
+
+    slide.addShape(pres.shapes.RECTANGLE,{x:L.imgBox.x,y:L.imgBox.y,w:L.imgBox.w,h:L.imgBox.h,fill:{color:hexNoHash(cfg.colorImgBox)},line:{color:hexNoHash(cfg.colorImgBorder),width:0.5}});
+    if(hasImg){var id=imageMap[f.imgName];var fit=await fitInBox(id,L.imgBox.x+0.05,L.imgBox.y+0.05,L.imgBox.w-0.1,L.imgBox.h-0.1);slide.addImage({data:id,type:imgTypeOf(id),x:fit.x,y:fit.y,w:fit.w,h:fit.h});}
+
+    slide.addText('Scheda prodotto',{x:L.footerLabel.x,y:L.footerLabel.y,w:L.footerLabel.w,h:L.footerLabel.h,fontSize:cfg.sizeFooter,fontFace:FB,color:hexNoHash(cfg.colorFontFooter)});
+    slide.addText((i+1)+' / '+total,{x:L.footerNum.x,y:L.footerNum.y,w:L.footerNum.w,h:L.footerNum.h,fontSize:cfg.sizeFooter,fontFace:FB,color:hexNoHash(cfg.colorFontFooter),align:'right'});
+
+    var pct = Math.round(((i+1)/total)*100);
+    document.getElementById('progress-bar').style.width = pct+'%';
+    document.getElementById('progress-pct').textContent = pct+'%';
+    await new Promise(function(r){setTimeout(r,0);});
+  }
+
+  await pres.writeFile({fileName:'catalogo-prodotti-jakala.pptx'});
+  document.getElementById('successBox').textContent = 'File scaricato: catalogo-prodotti-jakala.pptx con '+total+' slide';
+  document.getElementById('successBox').classList.add('show');
+  btn.disabled = false;
+  btn.textContent = 'Scarica di nuovo PPTX ('+total+' slide)';
+}
+
+// ── ERROR ──────────────────────────────────────────────────────────────────
+function showError(msg) {
+  var el = document.getElementById('errorBox');
+  el.textContent = msg;
+  el.classList.toggle('show', !!msg);
+}
+</script>
+</body>
+</html>
